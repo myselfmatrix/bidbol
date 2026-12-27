@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Start a vote · {{ site_name }}{% endblock %}
+{% block body %}
+<main>
+  <header class="band blue"><div><h1>{{ "Pick the day" if example == "day" else "Start a vote" }}</h1><p>Ask anything. Everyone gets one vote and sees the result live.</p></div></header>
+  <div class="stage">
+    <form method="post" class="panel form">
+      <p class="ideas">{% for name, (label, _, _) in examples.items() %}<a href="{{ url_for('new_vote', example=name) }}" {% if name == example %}aria-current="true"{% endif %}>{{ label }}</a>{% endfor %}</p>
+      <label>Question
+        <input name="question" value="{{ question }}" maxlength="140" required></label>
+      <label>Details <small>Optional</small>
+        <textarea name="details" rows="2" maxlength="1000">{{ request.form.details }}</textarea></label>
+      <fieldset id="options" data-max="{{ max_options }}">
+        <legend>{{ "Days" if example == "day" else "Options" }}</legend>
+        {% for option in options %}<input name="option" value="{{ option }}" maxlength="80" {% if example == "day" %}type="date" data-day="{{ loop.index }}"{% endif %} aria-label="Option {{ loop.index }}">{% endfor %}
+      </fieldset>
+      <button type="button" class="link" id="add-option" {% if options|length >= max_options %}hidden{% endif %}>Add another {{ "day" if example == "day" else "option" }}</button>
+      <label class="check"><input type="checkbox" name="secret" value="1" {% if request.form.secret %}checked{% endif %}> Keep the count secret until voting closes</label>
+      {% set opens, closes, first, last = "Voting opens on", "Voting closes on", 0, 86400 %}
+      {% include "_schedule.html" %}
+      <button class="button">Start vote</button>
+    </form>
+    <aside class="preview" aria-hidden="true">
+      <p>How it will look</p>
+      <div class="card">
+        <h3 class="blue" data-mirror="question">Your question</h3>
+        <div><p class="figure">0</p><p class="note">votes</p>
+        <p class="when">Opens <span data-mirror="starts_at"></span><br>Closes <span data-mirror="ends_at"></span></p></div>
+      </div>
+    </aside>
+  </div>
+</main>
+{% endblock %}

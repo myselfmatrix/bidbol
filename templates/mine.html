@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_card.html" import card with context %}
+{% block title %}My activity · {{ site_name }}{% endblock %}
+{% block body %}
+<main>
+  <header class="band blue"><div><h1>My activity</h1><p>Everything you started, bid on or voted in.</p></div></header>
+  <div class="lists activity">
+  {% for heading, items in groups if items %}
+    <section>
+      <h2>{{ heading }}</h2>
+      <div class="grid">{% for item in items %}{{ card(item) }}{% endfor %}</div>
+    </section>
+  {% else %}
+    <section class="panel"><h2>Nothing here yet</h2><p><a class="button" href="{{ url_for('home') }}">See what is live</a></p></section>
+  {% endfor %}
+  </div>
+</main>
+{% endblock %}

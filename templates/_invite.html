@@ -1,0 +1,11 @@
+{% from "_icons.html" import icon %}
+<section class="panel invite">
+  <h2>{{ "Share the result" if phase(item) == "ended" else "Invite the class" }}</h2>
+  <div class="qr" aria-hidden="true">{{ share.qr }}</div>
+  <p class="note">{{ "Scan with a phone on the same Wi-Fi, or send the link." if share.wifi_only else "Scan with a phone, or send the link." }}</p>
+  <div class="copy"><input id="share-link" value="{{ share.link }}" aria-label="Link to this page" readonly><button type="button" class="button" id="share">Copy</button></div>
+  <p class="pairs">
+    <a class="button ghost" href="https://wa.me/?text={{ (item.title ~ ' ' ~ share.link)|urlencode }}" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="button ghost" href="{{ url_for('screen', kind=item.kind, item_id=item.id) }}" title="For a projector">{{ icon("screen") }} Big screen</a>
+  </p>
+</section>

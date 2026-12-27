@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} · {{ site_name }}{% endblock %}
+{% block body %}
+{% set byline = "Sold by " ~ item.owner %}
+{% set party = total > 0 %}
+{% set stamp = "Sold" if total else "Not sold" %}
+<main data-live="{{ url_for('live', kind='auction', item_id=item.id) }}" data-phase="{{ phase(item) }}" data-top="{{ top or '' }}">
+  {% include "_band.html" %}
+  <div class="stage">
+    <div class="column">
+      <div data-part="board">{% include "parts/board.html" %}</div>
+      <form method="post" action="{{ url_for('place_bid', item_id=item.id) }}" class="panel bid" id="bid" data-quick {% if not can_bid %}hidden{% endif %}>
+        <label>Your bid (₹)
+          <input name="amount" type="number" inputmode="numeric" min="{{ minimum }}" value="{{ minimum }}" required></label>
+        <div class="raise">{% for times in [1, 5, 10] %}<button type="button" data-add="{{ item.increment * times }}">+{{ (item.increment * times)|rupees }}</button>{% endfor %}</div>
+        <button class="button">Place bid</button>
+      </form>
+      {% if not user and phase(item) == "live" %}
+      <section class="panel guest"><a class="button wide" href="{{ url_for('new_session', path=request.path[1:], join=1) }}">Join and bid</a><p>Already joined? <a href="{{ url_for('new_session', path=request.path[1:]) }}">Log in to bid</a></p></section>
+      {% endif %}
+      {% include "_owner.html" %}
+      {% if item.details %}<section class="panel about"><h2>About this item</h2><p class="details">{{ item.details }}</p></section>{% endif %}
+      {% include "_invite.html" %}
+    </div>
+    <div class="column">
+      <div data-part="bids">{% include "parts/bids.html" %}</div>
+      {% include "_chat.html" %}
+    </div>
+  </div>
+</main>
+{% endblock %}

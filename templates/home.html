@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block page %}home{% endblock %}
+{% block head %}
+<link rel="modulepreload" href="{{ url_for('static', filename='vendor/three.min.js') }}">
+<script>
+  // Decide before the first paint, so the page never flashes ahead of the opening. It plays
+  // on the first visit and on every reload, but not when coming back from another page.
+  if ((performance.getEntriesByType("navigation")[0]?.type === "reload" || !sessionStorage.introSeen) &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    history.scrollRestoration = "manual";
+    document.documentElement.classList.add("opening");
+  }
+</script>
+<script type="module" src="{{ url_for('static', filename='home.js') }}"
+        onerror="document.documentElement.classList.remove('opening')"></script>
+{% endblock %}
+{% block body %}
+<section class="hero" id="hero">
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="pitch">
+    <h1><span><i>Bid on it.</i></span> <span><i>Or vote on it.</i></span></h1>
+    <p>Sell to the highest bidder, or let the whole class decide. Results update live.</p>
+  </div>
+  <button type="button" class="knock" id="knock"><span id="news">Tap the gavel</span></button>
+  <nav class="tiles" aria-label="Start something">
+    <a class="tile gold" data-tilt href="{{ url_for('new_auction') }}">{{ icon("sell") }}<b>Sell your stuff</b><span>Highest bid takes it</span></a>
+    <a class="tile green" data-tilt href="{{ url_for('new_election') }}">{{ icon("stand") }}<b>Stand for a post</b><span>CR, monitor or representative</span></a>
+    <a class="tile blue" data-tilt href="{{ url_for('new_vote', example='bunk') }}">{{ icon("vote") }}<b>Plan a mass bunk</b><span>Everyone votes, majority wins</span></a>
+    <a class="tile paper" data-tilt href="{{ url_for('new_vote', example='day') }}">{{ icon("day") }}<b>Pick the day</b><span>Find the date that suits everyone</span></a>
+  </nav>
+  <p class="opening-buttons"><button type="button" id="loud">Play with sound</button><button type="button" id="skip">Skip</button></p>
+</section>
+<div class="ticker" data-part="ticker">{% include "parts/ticker.html" %}</div>
+<main class="lists" id="lists" data-pulse="{{ url_for('pulse') }}" data-bid="{{ news.bid }}" data-votes="{{ news.votes }}">
+  <div class="tools">
+    <fieldset class="choices filter">
+      <legend class="hidden">Show</legend>
+      {% for value, name in [("all", "All"), ("gold", "Auctions"), ("green", "Elections"), ("blue", "Votes")] %}<label><input type="radio" name="show" value="{{ value }}" {% if loop.first %}checked{% endif %}><span>{{ name }}</span></label>{% endfor %}
+    </fieldset>
+    <input type="search" id="find" placeholder="Search" aria-label="Search">
+  </div>
+  <div data-part="lists">{% include "parts/lists.html" %}</div>
+  <p class="empty" id="nothing" hidden>Nothing matches.</p>
+  <p><button type="button" class="link" id="replay">Replay the opening</button></p>
+</main>
+{% endblock %}

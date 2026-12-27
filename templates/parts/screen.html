@@ -1,0 +1,22 @@
+{% set state = phase(item) %}
+{% if item.kind == "auction" %}
+<div class="lot" data-stamp="{{ "Sold" if bids else "Not sold" }}">
+  <p>{{ ("Sold for" if state == "ended" else "Highest bid") if bids else "Starting price" }}</p>
+  {% set price = (highest or item.start_price)|rupees %}
+  <p class="big" data-number="{{ highest or item.start_price }}" style="--long: {{ price|length }}">{{ price }}</p>
+  <p class="who">{% if bids %}<i class="face">{{ top[0]|upper }}</i>{{ top }}{% else %}{{ "Nobody bid." if state == "ended" else "Who goes first?" }}{% endif %}</p>
+  <ol class="bids">{% for bid in bids[1:4] %}<li data-key="bid-{{ bid.id }}"><span>{{ bid.username }}</span><b>{{ bid.amount|rupees }}</b></li>{% endfor %}</ol>
+</div>
+{% else %}
+{% set gathering = item.post and state == "upcoming" %}
+<div class="tally {{ 'many' if options|length > 6 }}" style="--rows: {{ [options|length, 1]|max }}" data-stamp="{{ ("Elected" if item.post else "Decided") if winner >= 0 else "Closed" }}">
+  {% for option in options %}
+  <p id="row-{{ loop.index0 }}" style="--share:{{ option.percent }}%" class="{{ 'won' if state == 'ended' and winner == loop.index0 }}">
+    {% if item.post %}<i class="face">{{ option.label[0]|upper }}</i>{% endif %}<span>{{ option.label }}{% if option.note %}<em>{{ option.note }}</em>{% endif %}</span>
+    {% if state != "upcoming" and not hidden %}<b>{{ option.percent }}%</b>{% endif %}
+  </p>
+  {% endfor %}
+  <p class="sum"><b class="big" data-number="{{ options|length if gathering else total }}">{{ options|length if gathering else total }}</b>
+    {% if gathering %}candidate{{ "s" if options|length != 1 }} so far{% else %}vote{{ "s" if total != 1 }}{% if hidden %}, count is secret{% elif state == "ended" and winner >= 0 %}. “{{ options[winner].label }}” won.{% elif winner == -2 %}. It is a tie{{ "." if state == "ended" else " right now." }}{% endif %}{% endif %}</p>
+</div>
+{% endif %}

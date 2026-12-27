@@ -1,0 +1,12 @@
+{% set state = phase(item) %}
+{% set gathering = item.post and state == "upcoming" %}
+{% set number = options|length if gathering else total %}
+<section class="panel board {{ 'green' if state == 'ended' and winner >= 0 }}">
+  <p class="big" data-number="{{ number }}">{{ number }}</p>
+  <p class="result">
+    {% if gathering %}{{ number }} candidate{{ "s" if number != 1 }} so far{% else %}{{ number }} vote{{ "s" if number != 1 }}{% endif %}{% if state == "ended" %}{% if winner >= 0 %}. “{{ options[winner].label }}” won.{% elif winner == -2 %}. It is a tie.{% endif %}
+    {% elif state == "live" %}{% if winner >= 0 %}. “{{ options[winner].label }}” is ahead.{% elif winner == -2 %}. It is a tie right now.{% endif %}{% endif %}
+  </p>
+  {% if hidden %}<p>The count stays secret until voting closes.</p>{% endif %}
+  {% if state == "live" and my_choice is not none %}<p>You can change your vote until it closes.</p>{% endif %}
+</section>

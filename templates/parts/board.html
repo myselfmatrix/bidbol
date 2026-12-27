@@ -1,0 +1,9 @@
+<section class="panel board">
+  <p>{{ ("Sold for" if phase(item) == "ended" else "Highest bid") if bids else "Starting price" }}</p>
+  <p class="big" data-number="{{ highest or item.start_price }}">{{ (highest or item.start_price)|rupees }}</p>
+  {% if phase(item) == "ended" %}
+    <p class="result">{% if bids %}{{ "You won!" if winning else top ~ " won." }}{% else %}Nobody bid.{% endif %}</p>
+  {% elif winning %}<p class="result">You have the highest bid.</p>
+  {% elif phase(item) == "live" %}<p>Next bid: {{ minimum|rupees }} or more</p>
+  {% else %}<p>Bidding has not opened yet.</p>{% endif %}
+</section>

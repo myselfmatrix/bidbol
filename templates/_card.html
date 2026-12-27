@@ -1,0 +1,27 @@
+{# One auction or vote in a list. `morph` lets the coloured part grow into the page it opens. #}
+{% macro card(item, morph=false) %}
+{% set state = phase(item) %}
+<a class="card {{ state }}" href="{{ url_for('item', kind=item.kind, item_id=item.id) }}" data-tilt
+   data-key="{{ item.kind }}-{{ item.id }}" data-tone="{{ tone(item) }}" data-text="{{ (item.title ~ ' ' ~ item.owner)|lower }}">
+  <h3 class="{{ tone(item) }}" {{ item.title|lang }} {% if morph %}style="view-transition-name: {{ item.kind }}-{{ item.id }}"{% endif %}>{{ item.title }}</h3>
+  <div>
+  {% if item.kind == "auction" %}
+    <p class="figure">{{ (item.highest or item.start_price)|rupees }}</p>
+    <p class="note">{% if item.highest %}{{ item.total }} bid{{ "s" if item.total != 1 }}{% else %}Starting price{% endif %}</p>
+    {% if user and item.top_user == user.id %}<p class="mark">{{ "You won" if state == "ended" else "You have the highest bid" }}</p>{% endif %}
+  {% elif item.post and state == "upcoming" %}
+    <p class="crowd">{% for label in item.labels[:5] %}<i class="face">{{ label[0]|upper }}</i>{% endfor %}</p>
+    <p class="note">{{ item.labels|length or "No" }} candidate{{ "s" if item.labels|length != 1 }}{{ " yet" if not item.labels }}</p>
+  {% else %}
+    {% if item.total and item.shares %}<p class="split">{% for share in item.shares if share %}<i style="flex-grow: {{ share }}"></i>{% endfor %}</p>{% endif %}
+    <p class="figure">{% if item.leader is not none %}{{ item.shares[item.leader] }}%{% else %}{{ item.total }}{% endif %}</p>
+    <p class="note">{% if item.leader is not none %}{{ item.labels[item.leader] }}, {{ item.total }} vote{{ "s" if item.total != 1 }}{% else %}vote{{ "s" if item.total != 1 }}{{ ", count is secret" if item.secret and state != "ended" }}{% endif %}</p>
+  {% endif %}
+    <p class="when">
+      {% if state == "live" %}Ends in <span data-until="{{ item.ends_at }}"></span>
+      {% elif state == "upcoming" %}Opens <time data-ts="{{ item.starts_at }}"></time>
+      {% else %}Ended <time data-ts="{{ item.ends_at }}"></time>{% endif %}
+    </p>
+  </div>
+</a>
+{% endmacro %}

@@ -1,0 +1,19 @@
+{# Only for the person who started it, while it is not over. #}
+{% if user and user.id == item.owner_id and phase(item) != "ended" %}
+{% set here = {"kind": item.kind, "item_id": item.id} %}
+<section class="panel owner">
+  <h2>You are in charge</h2>
+  {% if item.kind == "auction" and phase(item) == "live" %}
+  <form method="post" action="{{ url_for('final_call', item_id=item.id) }}" data-quick data-when="used" {% if not total %}hidden{% endif %}>
+    <button class="button wide">Final call</button>
+    <p class="note">Going once, going twice: {{ final_seconds }} seconds left, and every new bid starts them again.</p>
+  </form>
+  {% endif %}
+  <p class="pairs">
+    <button class="link" form="end">End now</button>
+    <button class="link" form="delete" data-when="unused" {% if total %}hidden{% endif %}>Delete</button>
+  </p>
+  <form method="post" id="end" action="{{ url_for('end', **here) }}" data-confirm="End this now? It cannot be opened again."></form>
+  <form method="post" id="delete" action="{{ url_for('delete', **here) }}" data-confirm="Delete this for everyone?"></form>
+</section>
+{% endif %}

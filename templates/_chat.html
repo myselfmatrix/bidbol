@@ -1,0 +1,14 @@
+{% set here = {"kind": item.kind, "item_id": item.id} %}
+<section class="panel chat">
+  <h2>Class chat</h2>
+  <div class="talk" data-part="chat" tabindex="0" aria-label="Messages">{% include "parts/chat.html" %}</div>
+  <div class="faces" data-react="{{ url_for('react', **here) }}">
+    {% for name, face in faces.items() %}<button type="button" value="{{ name }}" aria-label="{{ name }}"><i>{{ face }}</i><b>{{ reactions[name] or "" }}</b></button>{% endfor %}
+  </div>
+  {% if user %}
+  <form method="post" action="{{ url_for('say', **here) }}" data-quick data-clear class="copy">
+    <input name="text" maxlength="200" placeholder="Say something" aria-label="Message" autocomplete="off" required>
+    <button class="button">Send</button>
+  </form>
+  {% else %}<p><a href="{{ url_for('new_session', path=request.path[1:]) }}">Log in to chat and react</a></p>{% endif %}
+</section>

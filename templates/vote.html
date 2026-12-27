@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }} · {{ site_name }}{% endblock %}
+{% block body %}
+{% set byline = ("Started by " if item.post else "Asked by ") ~ item.owner %}
+{% set party = winner >= 0 %}
+{% set stamp = ("Elected" if item.post else "Decided") if winner >= 0 else "Closed" %}
+<main data-live="{{ url_for('live', kind='vote', item_id=item.id) }}" data-phase="{{ phase(item) }}">
+  {% include "_band.html" %}
+  <div class="stage">
+    <div class="column">
+      {% if item.details %}<section class="panel first"><p class="details">{{ item.details }}</p></section>{% endif %}
+      {% if not user and phase(item) == "live" %}
+      <section class="panel guest first"><a class="button wide" href="{{ url_for('new_session', path=request.path[1:], join=1) }}">Join and vote</a><p>Already joined? <a href="{{ url_for('new_session', path=request.path[1:]) }}">Log in to vote</a></p></section>
+      {% endif %}
+      <div data-part="ballot">{% include "parts/ballot.html" %}</div>
+      {% if item.post and phase(item) == "upcoming" %}
+      <section class="panel run">
+        {% if not user %}<a class="button wide" href="{{ url_for('new_session', path=request.path[1:], join=1) }}">Stand for {{ item.post }}</a><p class="note">You need an account first. It takes a few seconds.</p>
+        {% else %}
+        <h2>{{ "You are standing for " ~ item.post if standing else "Stand for " ~ item.post }}</h2>
+        <form method="post" action="{{ url_for('stand', item_id=item.id) }}" class="copy">
+          <input name="note" maxlength="80" placeholder="Why should they vote for you?" aria-label="Your line to the class" autocomplete="off"
+                 value="{% for option in options if standing and option.label == user.username %}{{ option.note }}{% endfor %}">
+          <button class="button">{{ "Save" if standing else "Stand" }}</button>
+        </form>
+        {% if standing %}<form method="post" action="{{ url_for('withdraw', item_id=item.id) }}" data-confirm="Step back? You can stand again until voting opens."><button class="link">Step back</button></form>{% endif %}
+        {% endif %}
+      </section>
+      {% endif %}
+      {% include "_invite.html" %}
+    </div>
+    <div class="column">
+      <div data-part="count">{% include "parts/count.html" %}</div>
+      {% include "_owner.html" %}
+      {% include "_chat.html" %}
+    </div>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% set open = groups.live + groups.upcoming %}
+{% if open %}
+<div class="track">
+  {# Twice, so that the strip can run in an endless loop. #}
+  {% for copy in range(2) %}<p {% if copy %}aria-hidden="true"{% endif %}>
+    {% for item in open[:12] %}<a href="{{ url_for('item', kind=item.kind, item_id=item.id) }}" {% if copy %}tabindex="-1"{% endif %}>
+      {%- if phase(item) == "upcoming" %}<b>Coming up</b> {{ item.title }}
+      {%- elif item.kind == "auction" %}<b>{{ (item.highest or item.start_price)|rupees }}</b> {{ item.title }}
+      {%- else %}<b>{{ item.total }} vote{{ "s" if item.total != 1 }}</b> {{ item.title }}{% endif -%}
+    </a>{% endfor %}
+  </p>{% endfor %}
+</div>
+{% endif %}

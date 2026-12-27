@@ -1,0 +1,10 @@
+{% for message in messages %}
+<div class="message {{ 'own' if user and message.user_id == user.id }}" data-key="message-{{ message.id }}">
+  <i class="face">{{ message.username[0]|upper }}</i>
+  <p><b>{{ message.username }}</b> <time data-ts="{{ message.sent_at }}" data-short></time><span>{{ message.text }}</span></p>
+  {% if user and user.id in (message.user_id, item.owner_id) %}
+  <form method="post" action="{{ url_for('unsay', kind=item.kind, item_id=item.id) }}" data-quick><button name="message" value="{{ message.id }}" aria-label="Delete this message" title="Delete">×</button></form>
+  {% endif %}
+</div>
+{% else %}<p class="note">Nobody has said anything yet.</p>
+{% endfor %}

@@ -1,0 +1,9 @@
+# Render reads this file: New > Blueprint > pick the GitHub repository.
+services:
+  - type: web
+    name: bidbol
+    runtime: docker
+    plan: free
+    envVars:
+      - key: HTTPS_ONLY
+        value: "1"

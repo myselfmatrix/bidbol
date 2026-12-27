@@ -1,0 +1,15 @@
+{% set state = phase(item) %}
+{% set open = state == "live" and user %}
+<form method="post" action="{{ url_for('cast_vote', item_id=item.id) }}" data-quick class="panel ballot">
+  <h2>{% if item.post and state == "upcoming" %}Candidates{% elif state == "ended" %}Result{% elif open %}{{ "Your vote" if my_choice is not none else "Tap to vote" }}{% else %}Options{% endif %}</h2>
+  {% for option in options %}
+  <button id="option-{{ loop.index0 }}" name="choice" value="{{ loop.index0 }}" style="--share:{{ option.percent }}%"
+          class="{{ 'mine' if my_choice == loop.index0 }} {{ 'won' if state == 'ended' and winner == loop.index0 }}"
+          {% if open %}aria-pressed="{{ 'true' if my_choice == loop.index0 else 'false' }}"{% else %}disabled{% endif %}>
+    {% if item.post %}<i class="face">{{ option.label[0]|upper }}</i>{% endif %}
+    <span>{{ option.label }}{% if option.note %}<em>{{ option.note }}</em>{% endif %}</span>
+    {% if state != "upcoming" and not hidden %}<small>{{ option.count }}</small><b>{{ option.percent }}%</b>{% endif %}
+  </button>
+  {% else %}<p class="note">Nobody is standing yet.</p>
+  {% endfor %}
+</form>

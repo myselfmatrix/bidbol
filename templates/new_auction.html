@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Sell your stuff · {{ site_name }}{% endblock %}
+{% block body %}
+<main>
+  <header class="band gold"><div><h1>Sell your stuff</h1><p>Set a price and a day. The highest bid when it closes wins.</p></div></header>
+  <div class="stage">
+    <form method="post" class="panel form">
+      <label>What are you selling?
+        <input name="title" value="{{ request.form.title }}" maxlength="80" required></label>
+      <label>Description <small>Optional</small>
+        <textarea name="details" rows="3" maxlength="1000">{{ request.form.details }}</textarea></label>
+      <div class="pair">
+        <label>Starting price (₹)
+          <input name="start_price" type="number" inputmode="numeric" min="1" value="{{ request.form.start_price or 100 }}" required></label>
+        <label>Minimum raise (₹)
+          <input name="increment" type="number" inputmode="numeric" min="1" value="{{ request.form.increment or 10 }}" required></label>
+      </div>
+      {% include "_schedule.html" %}
+      <button class="button">Start auction</button>
+    </form>
+    <aside class="preview" aria-hidden="true">
+      <p>How it will look</p>
+      <div class="card">
+        <h3 class="gold" data-mirror="title">Your item</h3>
+        <div><p class="figure">₹<span data-mirror="start_price"></span></p><p class="note">Starting price</p>
+        <p class="when">Opens <span data-mirror="starts_at"></span><br>Closes <span data-mirror="ends_at"></span></p></div>
+      </div>
+    </aside>
+  </div>
+</main>
+{% endblock %}

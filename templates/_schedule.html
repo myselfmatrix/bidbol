@@ -1,0 +1,8 @@
+<div class="pair">
+  <label>{{ opens or "Opens on" }}
+    <input type="datetime-local" data-epoch="starts_at" data-default="{{ first or 0 }}" required></label>
+  <label>{{ closes or "Closes on" }}
+    <input type="datetime-local" data-epoch="ends_at" data-default="{{ last or 86400 }}" required></label>
+</div>
+<input type="hidden" name="starts_at" value="{{ request.form.starts_at }}">
+<input type="hidden" name="ends_at" value="{{ request.form.ends_at }}">

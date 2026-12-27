@@ -1,0 +1,20 @@
+{% from "_card.html" import card with context %}
+{% for name, heading in [("live", "Live now"), ("upcoming", "Coming up"), ("ended", "Finished")] %}
+  {% if groups[name] %}
+  <section>
+    <h2>{{ heading }}</h2>
+    <div class="grid">{% for item in groups[name] %}{{ card(item, morph=true) }}{% endfor %}</div>
+  </section>
+  {% elif name == "live" %}
+  <section>
+    <h2>{{ heading }}</h2>
+    <p class="empty">Nothing is open right now. Start an auction or a vote and share the link.</p>
+  </section>
+  {% endif %}
+{% endfor %}
+{% if records %}
+<section class="records">
+  <h2>Class records</h2>
+  <div>{% for label, figure, text, kind, item_id in records %}<a href="{{ url_for('item', kind=kind, item_id=item_id) }}"><b>{{ figure }}</b>{{ label }}<span>{{ text }}</span></a>{% endfor %}</div>
+</section>
+{% endif %}

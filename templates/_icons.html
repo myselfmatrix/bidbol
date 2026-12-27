@@ -1,0 +1,14 @@
+{% macro icon(name) %}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+  {%- if name == "home" %}<path d="M4 11 12 4l8 7v9h-6v-6h-4v6H4z"/>
+  {%- elif name == "sell" %}<path d="M3 12 12 3h8v8l-9 9z"/><circle cx="15.5" cy="8.5" r="1"/>
+  {%- elif name == "stand" %}<circle cx="12" cy="5.5" r="2.7"/><path d="M7.5 13c0-2 1.8-3.2 4.5-3.2s4.5 1.2 4.5 3.2M5 13h14l-2 7H7z"/>
+  {%- elif name == "vote" %}<path d="M20 11v9H4V4h11"/><path d="m8 11 4 4 9-11"/>
+  {%- elif name == "day" %}<path d="M4 6h16v14H4zM4 10.5h16M8 3v4M16 3v4M12 15h3"/>
+  {%- elif name == "me" %}<circle cx="12" cy="8" r="4"/><path d="M4.5 20c.6-4 3.5-6 7.5-6s6.9 2 7.5 6z"/>
+  {%- elif name == "theme" %}<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>
+  {%- elif name == "sound" %}<path d="M4 9v6h4l5 4V5L8 9z"/><path class="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/><path class="cross" d="m17 9.5 5 5M22 9.5l-5 5"/>
+  {%- elif name == "screen" %}<path d="M3 4h18v12H3zM8 20h8M12 16v4"/>
+  {%- endif %}
+</svg>
+{%- endmacro %}

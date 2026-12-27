@@ -1,0 +1,8 @@
+<section class="panel">
+  <h2>{{ total or "No" }} bid{{ "s" if total != 1 }}{{ " yet" if not total and phase(item) != "ended" }}</h2>
+  {% if bids %}
+  <ol class="bids">
+    {% for bid in bids[:8] %}<li data-key="bid-{{ bid.id }}"><i class="face">{{ bid.username[0]|upper }}</i><span>{{ bid.username }}<time data-ts="{{ bid.placed_at }}"></time></span><b>{{ bid.amount|rupees }}</b></li>{% endfor %}
+  </ol>
+  {% elif phase(item) != "ended" %}<p class="note">Share the link to get the first one.</p>{% endif %}
+</section>

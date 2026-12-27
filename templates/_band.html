@@ -1,0 +1,22 @@
+{# Coloured top of an auction or vote. Needs: item, byline, stamp. #}
+{% set state = phase(item) %}
+{% if state == "live" %}<p class="call" id="call" role="status" data-kind="{{ item.kind }}" hidden><span></span> <b></b></p>{% endif %}
+<header class="band {{ tone(item) }}" style="view-transition-name: {{ item.kind }}-{{ item.id }}">
+  <div>
+    <p class="status {{ state }}">
+      {% if state == "live" %}Live until <time data-ts="{{ item.ends_at }}" data-ends></time>
+      {% elif state == "upcoming" %}{{ "Voting opens" if item.post else "Opens" }} <time data-ts="{{ item.starts_at }}"></time>
+      {% else %}Ended <time data-ts="{{ item.ends_at }}"></time>{% endif %}
+    </p>
+    <h1 {{ item.title|lang }}>{{ item.title }}</h1>
+    <p>{{ byline }}</p>
+  </div>
+  {% if state == "ended" %}<p class="stamp" {% if party %}data-party{% endif %}>{{ stamp }}</p>
+  {% else %}
+  <div class="clock" role="timer" data-clock="{{ item.starts_at if state == 'upcoming' else item.ends_at }}" {% if state == "live" %}data-ends{% endif %}>
+    <p>{{ "Opens in" if state == "upcoming" else "Closes in" }}</p>
+    <div><span><b>0</b>days</span><span><b>0</b>hours</span><span><b>0</b>min</span><span><b>0</b>sec</span></div>
+    {% if state == "upcoming" %}<a class="calendar" href="{{ calendar_link(item, share.link) }}" target="_blank" rel="noopener">Add to Google Calendar</a>{% endif %}
+  </div>
+  {% endif %}
+</header>

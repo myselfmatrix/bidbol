@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ "Join" if new else "Log in" }} · {{ site_name }}{% endblock %}
+{% block body %}
+<main class="door">
+  <section class="gold">
+    <h1>{{ "Join " ~ site_name if new else "Welcome back" }}</h1>
+    <p>{{ "One account to bid, vote and stand for a post." if new else "Log in to bid, vote and stand for a post." }}</p>
+  </section>
+  <section>
+    <form method="post" class="panel form">
+      <label>Username
+        <input name="username" value="{{ request.form.username }}" maxlength="20" autocomplete="username" autocapitalize="none" required autofocus></label>
+      <label>Password {% if new %}<small>At least 8 characters</small>{% endif %}
+        <input name="password" id="password" type="password" {% if new %}minlength="8"{% endif %} autocomplete="{{ 'new' if new else 'current' }}-password" required></label>
+      <label class="check"><input type="checkbox" id="reveal"> Show password</label>
+      <button class="button">{{ "Create account" if new else "Log in" }}</button>
+      {% if new %}<p>Already joined? <a href="{{ url_for('login') }}">Log in</a></p>
+      {% else %}<p>New here? <a href="{{ url_for('register') }}">Create an account</a></p>{% endif %}
+    </form>
+  </section>
+</main>
+{% endblock %}

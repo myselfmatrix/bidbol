@@ -1,0 +1,50 @@
+{% from "_icons.html" import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f1f2a">
+  <meta name="description" content="Class auctions, elections and votes, with live results.">
+  <title>{% block title %}{{ site_name }}{% endblock %}</title>
+  <link rel="icon" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="preload" href="{{ url_for('static', filename='vendor/anek-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>if (localStorage.theme === "dark") document.documentElement.dataset.theme = "dark";</script>
+  <script type="module" src="{{ url_for('static', filename='site.js') }}"></script>
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block page %}{% endblock %}" data-now="{{ now }}" data-me="{{ user.username if user }}">
+  {% block bar %}
+  <header class="bar">
+    <a class="logo" href="{{ url_for('home') }}">Bid<b>Bol</b></a>
+    <nav>
+      <a class="far" href="{{ url_for('new_auction') }}">Sell</a>
+      <a class="far" href="{{ url_for('new_election') }}">Stand</a>
+      <a class="far" href="{{ url_for('new_vote') }}">Vote</a>
+      <button type="button" class="round" id="theme" aria-label="Dark mode" title="Dark mode">{{ icon("theme") }}</button>
+      <button type="button" class="round" id="sound" aria-label="Sound" title="Sound" aria-pressed="false">{{ icon("sound") }}</button>
+      {% if user %}
+        <a class="me" href="{{ url_for('mine') }}" title="My activity"><i class="face">{{ user.username[0]|upper }}</i><span>{{ user.username }}</span></a>
+        <form method="post" action="{{ url_for('logout') }}"><button class="link">Log out</button></form>
+      {% else %}
+        <a href="{{ url_for('login') }}">Log in</a>
+        <a class="button small" href="{{ url_for('register') }}">Join</a>
+      {% endif %}
+    </nav>
+  </header>
+  {% endblock %}
+  <div id="messages" role="status">{% for message in get_flashed_messages() %}<p class="flash">{{ message }}</p>{% endfor %}</div>
+  {% block body %}{% endblock %}
+  {% block foot %}
+  <footer><a href="https://www.linkedin.com/in/techie-rudra-pratap-singh" target="_blank" rel="noopener">Follow on LinkedIn</a></footer>
+  <nav class="tabs" aria-label="Main">
+    {% for name, label, address in [
+      ("home", "Home", url_for("home")), ("sell", "Sell", url_for("new_auction")), ("stand", "Stand", url_for("new_election")),
+      ("vote", "Vote", url_for("new_vote")), ("me", "Me", url_for("mine"))] %}
+    <a href="{{ address }}" {% if request.path == address %}aria-current="page"{% endif %}>{{ icon(name) }}{{ label }}</a>
+    {% endfor %}
+  </nav>
+  {% endblock %}
+</body>
+</html>
